@@ -35,3 +35,40 @@ export async function analyzeDiary(text: string) {
     };
   }
 }
+
+export async function saveDiary(diary: string) {
+  const scriptUrl = process.env.GOOGLE_SHEETS_URL;
+  
+  if (!scriptUrl) {
+    throw new Error("GOOGLE_SHEETS_URL is not defined in .env.local");
+  }
+
+  try {
+    const response = await fetch(scriptUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ diary }),
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("Save to Sheet Error:", error);
+    return { success: false, error: "저장 중 서버 오류가 발생했습니다." };
+  }
+}
+
+export async function getDiaries() {
+  const scriptUrl = process.env.GOOGLE_SHEETS_URL;
+  if (!scriptUrl) throw new Error("GOOGLE_SHEETS_URL is not defined");
+
+  try {
+    const response = await fetch(scriptUrl);
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Fetch Diaries Error:", error);
+    return [];
+  }
+}

@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+'diary-ai-sentiments'로 이름 수정
+---------------------------------------------------------------------------------------------------
+* Next.js 기반 코드 베이스 구축
 
-## Getting Started
+npx create-next-app@latest .
+---------------------------------------------------------------------------------------------------
+* 코드 수정
 
-First, run the development server:
+---------------------------------------------------------------------------------------------------
+* 기본 화면 구성
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+프롬프트:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ScreenDesign.png를 바탕으로
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+사용자가 [일기 작성 영역]에 일기를 작성하고 [AI 분석 버튼]을 누르면 gemini-3.1-flash-lite-preview에 접속하여 텍스트 감성 분석을 실시한 후 [감성 이모지 영역]에 5개의 감성 중 하나를 더 강조하도록 하고 [AI 일기 감성 분석 결과] 영역에 gemini가 일기를 분석한 결과 텍스트를 나타내도록 한다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+아직 gemini는 연동하지 않을거야.
+---------------------------------------------------------------------------------------------------
+* AI 툴킷 설치
 
-## Learn More
+npm install ai @ai-sdk/react @ai-sdk/google zod
+---------------------------------------------------------------------------------------------------
+* gemini api key 발급받기
 
-To learn more about Next.js, take a look at the following resources:
+프롬프트:
+발급받은 gemini api key를 GOOGLE_GENERATIVE_AI_API_KEY에 할당하고 .env.local 파일에 저장해줘.
+---------------------------------------------------------------------------------------------------
+프롬프트:
+gemini-3.1-flash-lite-preview 모델을 연동해서 일기에 대한 감성 이모지와 텍스트 감성 분석을 기능을 만들어줘.
+---------------------------------------------------------------------------------------------------
+프롬프트:
+gemini를 통해 일기의 제목을 자동으로 생성해서 이모지 영역 위에 만들어줘.
+---------------------------------------------------------------------------------------------------
+프롬프트:
+[재시작]과 [저장] 버튼을 적당한 위치에 만들어줘.
+---------------------------------------------------------------------------------------------------
+* 구글 시트 설정
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- 구글 드라이브에서 구글 시트 만들기
+- 필요한 필드 만들기
+- 해당 구글 시트에서 [파일]-[공유]-[다른 사용자와 공유]-[링크가 있는 모든 사용자] 설정
+- [링크 복사] 클릭
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+https://docs.google.com/spreadsheets/d/1ezkQTerR6or_ZXInNpVde673vK1VDGVotGjs7mhf74U/edit?usp=sharing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+해당 구글 시트에는 datetime, diary 필드가 구성되어 있어. 저장 버튼을 누르며 해당 링크의 구글 시트에 일기 작성 시간과 일기 내용을 저장하는 apps script를 만들어줘.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+(apps script를 구글 시트의 확장 프로그램에 붙여넣고 저장 후, 새 배포 수행)
+---------------------------------------------------------------------------------------------------
+* 구글 시트의 확장 프로그램 메뉴를 누르고
+
+- 스크립트 이름 지정: 여기서는 Diary_AI_Sentiments_Analyzer
+- 안티그래비티에서 생성한 스크립트 붙여넣기
+
+프롬프트:
+
+웹앱 URL
+https://script.google.com/macros/s/AKfycbyihFGI6uGRmb3l1YQ_KOZ-1fURLUpImzJG8lpY0KaecqKxpEfXNR5vg07KL6OQfR7POg/exec
+
+웹앱 URL을 NEXT_PUBLIC_APPS_SCRIPT_URL에 할당하고 .env.local 파일에 등록하고 적용해줘.
+
+일기를 구글 시트에 저장하면 초기 화면으로 나타내줘.
+---------------------------------------------------------------------------------------------------
+* 메인 화면 수정
+
+프롬프트:
+메인 화면 오른쪽 상단에 있는 [일기 목록] 버튼을 누르면 구글 시트에서 datatime 필드와 diary 내용일부를  가져와서 나열하는 기능을 추가해줘. 일기 목록은 별도의 모달 화면을 띄워서 구성하고 특정 일기를 선택하면 날짜는 메인화면의 날짜 영역에, 해당 일기를 일기 작성 영역에 나타내줘.
+
+이러한 기능을 수행하는 apps script도 만들어줘.
+
+(apps script를 구글 시트의 확장 프로그램에 붙여넣고 저장 후, 새 배포 수행)
+---------------------------------------------------------------------------------------------------
+* 웹앱 URL을 .env.local 파일에 등록
+-------------------------------------
+GitHub 업로드 전에 코드 베이스 정리	
+---------------------------------------------------------------------------------------------------
+* GitHub 최종 업로드
+
+git config --global user.email "rhohyun01@gmail.com"
+git config --global user.name "rhohyun01-prog"
+
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/rhohyun01-prog/ai-diary2.git
+git push -u origin main
